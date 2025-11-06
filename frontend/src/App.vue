@@ -43,36 +43,30 @@
     <main class="px-4 py-8 mx-auto max-w-7xl sm:px-6 lg:px-8">
       <!-- TELA 1: Dashboard + Calendário -->
       <div v-if="currentView === 'analise'" class="space-y-8">
-        <div class="mb-8 text-center">
-          <h2 class="text-3xl font-bold text-gray-800">Análise e Planejamento</h2>
-          <p class="mt-2 text-gray-600">Dashboard analítico e calendário de manutenções</p>
-        </div>
-
         <!-- Dashboard (Gráficos) -->
         <div class="mb-8">
-          <h3 class="mb-4 text-xl font-bold text-gray-700">📊 Dashboard</h3>
+          <h2 class="mb-6 text-2xl font-bold text-gray-800">Dashboard</h2>
           <DashboardView />
         </div>
 
         <!-- Calendário -->
         <div class="mt-8">
-          <h3 class="mb-4 text-xl font-bold text-gray-700">📅 Calendário</h3>
+          <h2 class="mb-6 text-2xl font-bold text-gray-800">Calendário</h2>
           <CalendarioView />
         </div>
       </div>
 
       <!-- TELA 2: Lista de Manutenções + Equipamentos -->
       <div v-if="currentView === 'gestao'" class="space-y-8">
-    
         <!-- Lista de Manutenções -->
         <div class="mb-8">
-          <h3 class="mb-4 text-xl font-bold text-gray-700">📋 Lista de Manutenções</h3>
+          <h2 class="mb-6 text-2xl font-bold text-gray-800">Lista de Manutenções</h2>
           <ManutencoesView />
         </div>
 
         <!-- Equipamentos -->
         <div class="mt-8">
-          <h3 class="mb-4 text-xl font-bold text-gray-700">🔧 Equipamentos</h3>
+          <h2 class="mb-6 text-2xl font-bold text-gray-800">Equipamentos</h2>
           <MaquinasView />
         </div>
       </div>
@@ -108,7 +102,8 @@
 </template>
 
 <script>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { useMaintenanceStore } from './store'
 import DashboardView from './views/dashboard.vue'
 import CalendarioView from './views/calendario.vue'
 import ManutencoesView from './views/Manutencoes.vue'
@@ -124,7 +119,19 @@ export default {
   },
   
   setup() {
+    const store = useMaintenanceStore()
     const currentView = ref('analise') // Inicia na primeira tela
+    
+    // ✅ Recarrega dados ao trocar para tela de gestão
+    watch(currentView, async (newView) => {
+      console.log('🔄 Mudando para tela:', newView)
+      
+      if (newView === 'gestao') {
+        console.log('🔄 Recarregando dados para tela de gestão...')
+        await store.fetchMaintenances()
+        console.log('✅ Dados recarregados!')
+      }
+    })
     
     return {
       currentView

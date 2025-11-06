@@ -3,12 +3,9 @@
     <!-- Header do Calendário -->
     <div class="p-6 bg-white border border-gray-200 rounded-lg shadow-md">
       <div class="flex items-center justify-between mb-4">
-        <div>
-          <h2 class="text-2xl font-bold text-gray-800">
-            {{ currentMonthYear }}
-          </h2>
-          <p class="text-gray-600">Visualize manutenções programadas e realizadas</p>
-        </div>
+        <h3 class="text-2xl font-bold text-gray-800">
+          {{ currentMonthYear }}
+        </h3>
         
         <div class="flex items-center gap-2">
           <button
@@ -39,15 +36,11 @@
           <span class="text-gray-600">Concluída</span>
         </div>
         <div class="flex items-center gap-2">
-          <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+          <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
           <span class="text-gray-600">Em Andamento</span>
         </div>
         <div class="flex items-center gap-2">
-          <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
-          <span class="text-gray-600">Pendente</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <div class="w-3 h-3 bg-purple-500 rounded-full"></div>
+          <div class="w-3 h-3 bg-red-500 rounded-full"></div>
           <span class="text-gray-600">Agendada</span>
         </div>
       </div>
@@ -281,10 +274,9 @@ export default {
     
     const getMaintenanceStyle = (status) => {
       const styles = {
-        'Concluída': 'bg-green-500 text-white',
-        'Pendente': 'bg-yellow-500 text-white',
-        'Em Andamento': 'bg-blue-500 text-white',
-        'Agendada': 'bg-purple-500 text-white'
+        'Concluída': 'bg-green-500 text-white',        // 🟢
+        'Em Andamento': 'bg-yellow-500 text-white',    // 🟡
+        'Agendada': 'bg-red-500 text-white'            // 🔴
       }
       return styles[status] || 'bg-gray-500 text-white'
     }
@@ -292,9 +284,8 @@ export default {
     const getStatusColor = (status) => {
       const colors = {
         'Concluída': 'bg-green-500',
-        'Pendente': 'bg-yellow-500',
-        'Em Andamento': 'bg-blue-500',
-        'Agendada': 'bg-purple-500'
+        'Em Andamento': 'bg-yellow-500',
+        'Agendada': 'bg-red-500'
       }
       return colors[status] || 'bg-gray-500'
     }
@@ -302,9 +293,8 @@ export default {
     const getStatusBadge = (status) => {
       const badges = {
         'Concluída': 'bg-green-100 text-green-800',
-        'Pendente': 'bg-yellow-100 text-yellow-800',
-        'Em Andamento': 'bg-blue-100 text-blue-800',
-        'Agendada': 'bg-purple-100 text-purple-800'
+        'Em Andamento': 'bg-yellow-100 text-yellow-800',
+        'Agendada': 'bg-red-100 text-red-800'
       }
       return badges[status] || 'bg-gray-100 text-gray-800'
     }

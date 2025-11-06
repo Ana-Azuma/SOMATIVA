@@ -1,8 +1,7 @@
 <template>
   <div class="space-y-6">
     <!-- Header com botão de nova manutenção -->
-    <div class="flex items-center justify-between">
-      
+    <div class="flex items-center justify-end">
       <button
         @click="showModal = true"
         class="px-4 py-2 font-medium text-white transition-colors bg-blue-600 rounded-lg hover:bg-blue-700"
@@ -38,10 +37,9 @@
             class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="">Todos os status</option>
-            <option value="Concluída">Concluída</option>
-            <option value="Pendente">Pendente</option>
-            <option value="Em Andamento">Em Andamento</option>
-            <option value="Agendada">Agendada</option>
+            <option value="Agendada">🔴 Agendada</option>
+            <option value="Em Andamento">🟡 Em Andamento</option>
+            <option value="Concluída">🟢 Concluída</option>
           </select>
         </div>
         
@@ -223,10 +221,9 @@ export default {
     
     const getStatusBadge = (status) => {
       const badges = {
-        'Concluída': 'bg-green-100 text-green-800',
-        'Pendente': 'bg-yellow-100 text-yellow-800',
-        'Em Andamento': 'bg-blue-100 text-blue-800',
-        'Agendada': 'bg-purple-100 text-purple-800'
+        'Agendada': 'bg-red-100 text-red-800',        // 🔴 Vermelho
+        'Em Andamento': 'bg-yellow-100 text-yellow-800', // 🟡 Amarelo
+        'Concluída': 'bg-green-100 text-green-800'    // 🟢 Verde
       }
       return badges[status] || 'bg-gray-100 text-gray-800'
     }
@@ -273,12 +270,24 @@ export default {
     }
     
     const saveMaintenance = async (maintenanceData) => {
-      if (selectedMaintenance.value && (selectedMaintenance.value.id || selectedMaintenance.value._id)) {
-        await store.updateMaintenance(selectedMaintenance.value.id || selectedMaintenance.value._id, maintenanceData)
-      } else {
-        await store.addMaintenance(maintenanceData)
+      try {
+        if (selectedMaintenance.value && (selectedMaintenance.value.id || selectedMaintenance.value._id)) {
+          await store.updateMaintenance(selectedMaintenance.value.id || selectedMaintenance.value._id, maintenanceData)
+        } else {
+          await store.addMaintenance(maintenanceData)
+        }
+        
+        // ✅ Aguarda 500ms para garantir que backend processou
+        await new Promise(resolve => setTimeout(resolve, 500))
+        
+        // ✅ Força reload dos dados
+        await store.fetchMaintenances()
+        
+        closeModal()
+      } catch (error) {
+        console.error('❌ Erro ao salvar manutenção:', error)
+        alert('Erro ao salvar manutenção. Tente novamente.')
       }
-      closeModal()
     }
     
     return {

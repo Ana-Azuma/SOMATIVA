@@ -1,9 +1,7 @@
 <template>
   <div class="space-y-6">
-   
-
     <!-- Grid de Máquinas Simplificado -->
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3" :key="`machines-${forceUpdate}`">
       <div 
         v-for="machine in store.machines" 
         :key="machine.id || machine._id"
@@ -17,7 +15,7 @@
             </h3>
             <div 
               class="w-5 h-5 rounded-full ring-2 ring-white"
-              :class="getStatusColor(machine.status)"
+              :class="getStatusColor(machine._id || machine.id)"
             ></div>
           </div>
           <p class="mt-1 text-sm text-gray-600">{{ machine.sector }}</p>
@@ -32,9 +30,9 @@
                 <p class="text-xs font-medium text-gray-500 uppercase">Status Atual</p>
                 <span 
                   class="inline-flex px-3 py-1 mt-2 text-sm font-semibold rounded-full"
-                  :class="getStatusBadge(machine.status)"
+                  :class="getStatusBadge(machine._id || machine.id)"
                 >
-                  {{ getStatusText(machine.status) }}
+                  {{ getStatusText(machine._id || machine.id) }}
                 </span>
               </div>
             </div>
@@ -72,7 +70,7 @@
 </template>
 
 <script>
-import { onMounted } from 'vue'
+import { onMounted, watch, ref } from 'vue'
 import { useMaintenanceStore } from '../store'
 
 export default {
@@ -80,6 +78,7 @@ export default {
   
   setup() {
     const store = useMaintenanceStore()
+    const forceUpdate = ref(0)
     
     onMounted(async () => {
       await Promise.all([
@@ -88,7 +87,76 @@ export default {
       ])
     })
     
-    const getStatusColor = (status) => {
+    // ✅ Atualiza quando manutenções agendadas mudam
+    watch(
+      () => store.scheduledMaintenances.length,
+      async (newLength, oldLength) => {
+        console.log('🔄 Manutenções agendadas mudaram:', oldLength, '→', newLength)
+        if (newLength !== oldLength) {
+          await store.fetchMaintenances()
+          forceUpdate.value++
+        }
+      }
+    )
+    
+    // ✅ NOVO: Atualiza quando máquinas mudam (para pegar lastMaintenance)
+    watch(
+      () => store.machines.map(m => m.lastMaintenance).join(','),
+      (newValue, oldValue) => {
+        if (newValue !== oldValue) {
+          console.log('🔄 lastMaintenance das máquinas mudou!')
+          forceUpdate.value++
+        }
+      }
+    )
+    
+    // ✅ NOVO: Busca status baseado na última manutenção
+    const getMachineStatus = (machineId) => {
+      const _ = forceUpdate.value
+      
+      // Busca TODAS as manutenções desta máquina
+      const allMaintenances = store.allMaintenances.filter(m => {
+        let mId = null
+        
+        if (m.machineId) {
+          mId = String(m.machineId)
+        } else if (m.machine) {
+          if (typeof m.machine === 'object' && m.machine._id) {
+            mId = String(m.machine._id)
+          } else {
+            mId = String(m.machine)
+          }
+        }
+        
+        return mId === String(machineId)
+      })
+      
+      if (allMaintenances.length === 0) {
+        return 'verde' // Se não tem manutenção, considera operacional
+      }
+      
+      // Ordena por data (mais recente primeiro)
+      const sorted = allMaintenances.sort((a, b) => {
+        const dateA = new Date(a.date)
+        const dateB = new Date(b.date)
+        return dateB - dateA
+      })
+      
+      const lastMaintenance = sorted[0]
+      
+      // Mapeia status da manutenção para cor da máquina
+      const statusMap = {
+        'Agendada': 'vermelho',      // 🔴
+        'Em Andamento': 'amarelo',   // 🟡
+        'Concluída': 'verde'         // 🟢
+      }
+      
+      return statusMap[lastMaintenance.status] || 'verde'
+    }
+    
+    const getStatusColor = (machineId) => {
+      const status = getMachineStatus(machineId)
+      
       const colors = {
         'verde': 'bg-green-500',
         'amarelo': 'bg-yellow-500',
@@ -97,7 +165,9 @@ export default {
       return colors[status] || 'bg-gray-500'
     }
     
-    const getStatusBadge = (status) => {
+    const getStatusBadge = (machineId) => {
+      const status = getMachineStatus(machineId)
+      
       const badges = {
         'verde': 'bg-green-100 text-green-800',
         'amarelo': 'bg-yellow-100 text-yellow-800',
@@ -106,11 +176,13 @@ export default {
       return badges[status] || 'bg-gray-100 text-gray-800'
     }
     
-    const getStatusText = (status) => {
+    const getStatusText = (machineId) => {
+      const status = getMachineStatus(machineId)
+      
       const texts = {
         'verde': 'Operacional',
-        'amarelo': 'Atenção',
-        'vermelho': 'Crítico'
+        'amarelo': 'Em Andamento',
+        'vermelho': 'Agendada'
       }
       return texts[status] || 'Desconhecido'
     }
@@ -129,7 +201,13 @@ export default {
     
     // ✅ CORRIGIDO: Busca próxima manutenção com formato de data correto
     const getNextMaintenanceDate = (machineId) => {
+      // Força reavaliação quando forceUpdate muda
+      const _ = forceUpdate.value
+      
       const scheduled = Array.from(store.scheduledMaintenances || [])
+      
+      console.log(`🔍 [${machineId}] Buscando próxima manutenção...`)
+      console.log(`📊 Total de agendadas no store:`, scheduled.length)
       
       if (scheduled.length === 0) {
         return 'Não agendada'
@@ -150,8 +228,15 @@ export default {
           }
         }
         
-        return mId === machineIdStr
+        const match = mId === machineIdStr
+        if (match) {
+          console.log(`✅ [${machineId}] Encontrada manutenção:`, m.date)
+        }
+        
+        return match
       })
+      
+      console.log(`📊 [${machineId}] Manutenções desta máquina:`, forThisMachine.length)
       
       if (forThisMachine.length === 0) {
         return 'Não agendada'
@@ -165,11 +250,15 @@ export default {
         return dateA.localeCompare(dateB)
       })
       
+      console.log(`✅ [${machineId}] Próxima manutenção:`, sorted[0].date)
+      
       return formatDate(sorted[0].date)
     }
     
     return {
       store,
+      forceUpdate,
+      getMachineStatus,
       getStatusColor,
       getStatusBadge,
       getStatusText,

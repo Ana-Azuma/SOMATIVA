@@ -17,10 +17,10 @@ export const useMaintenanceStore = defineStore('maintenance', {
     maintenanceStats: (state) => {
       const total = state.maintenances.length
       const concluded = state.maintenances.filter(m => m.status === 'Concluída').length
-      const pending = state.maintenances.filter(m => m.status === 'Pendente').length
       const inProgress = state.maintenances.filter(m => m.status === 'Em Andamento').length
+      const scheduled = state.scheduledMaintenances.length
       
-      return { total, concluded, pending, inProgress }
+      return { total, concluded, inProgress, scheduled }
     },
 
     machinesByStatus: (state) => {
@@ -133,7 +133,6 @@ export const useMaintenanceStore = defineStore('maintenance', {
       }
     },
 
-    // ✅ CORRIGIDO: Não sobrescreve a data!
     async addMaintenance(maintenanceData) {
       this.loading = true
       this.error = null
@@ -141,7 +140,6 @@ export const useMaintenanceStore = defineStore('maintenance', {
       try {
         console.log('🔵 [STORE] addMaintenance - Dados recebidos:', maintenanceData)
         
-        // ✅ NÃO sobrescreve a data! Usa a data que vem do formulário
         const response = await maintenanceService.create(maintenanceData)
         
         console.log('🔵 [STORE] Resposta do backend:', response.data)
@@ -155,8 +153,11 @@ export const useMaintenanceStore = defineStore('maintenance', {
           console.log('🔵 [STORE] MachineId:', newMaintenance.machineId)
           
           // ✅ RELOAD completo após adicionar
-          console.log('🔄 [STORE] Recarregando manutenções...')
-          await this.fetchMaintenances()
+          console.log('🔄 [STORE] Recarregando dados...')
+          await Promise.all([
+            this.fetchMaintenances(),
+            this.fetchMachines()  // ✅ Recarrega máquinas também
+          ])
           
           console.log('✅ [STORE] Manutenção adicionada e dados recarregados!')
           console.log('📊 [STORE] Total agendadas:', this.scheduledMaintenances.length)
@@ -184,10 +185,15 @@ export const useMaintenanceStore = defineStore('maintenance', {
         
         console.log('🔵 [STORE] Manutenção atualizada:', response.data)
         
-        // ✅ RELOAD após atualizar
-        await this.fetchMaintenances()
+        // ✅ CRÍTICO: RELOAD manutenções E máquinas
+        // Quando muda para "Concluída", o backend atualiza lastMaintenance da máquina
+        console.log('🔄 [STORE] Recarregando manutenções e máquinas...')
+        await Promise.all([
+          this.fetchMaintenances(),
+          this.fetchMachines()  // ✅ RECARREGA MÁQUINAS!
+        ])
         
-        console.log('✅ [STORE] Manutenção atualizada e dados recarregados!')
+        console.log('✅ [STORE] Manutenção e máquinas atualizadas!')
         
         return response.data
         
@@ -210,7 +216,10 @@ export const useMaintenanceStore = defineStore('maintenance', {
         await maintenanceService.delete(id)
         
         // ✅ RELOAD após deletar
-        await this.fetchMaintenances()
+        await Promise.all([
+          this.fetchMaintenances(),
+          this.fetchMachines()
+        ])
         
         console.log('✅ [STORE] Manutenção deletada e dados recarregados!')
         

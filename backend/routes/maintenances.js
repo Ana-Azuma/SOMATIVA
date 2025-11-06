@@ -132,8 +132,8 @@ router.post('/', async (req, res) => {
     // Atualizar última manutenção da máquina se for concluída
     if (maintenance.status === 'Concluída') {
       await Machine.findByIdAndUpdate(machineId, {
-        lastMaintenance: maintenance.date,
-        status: 'verde'
+        lastMaintenance: maintenance.date
+        // ✅ NÃO muda status - frontend controla baseado na última manutenção
       })
     }
     
@@ -196,8 +196,8 @@ router.put('/:id', async (req, res) => {
     // Se mudou para Concluída, atualizar máquina
     if (req.body.status === 'Concluída') {
       await Machine.findByIdAndUpdate(maintenance.machine._id, {
-        lastMaintenance: maintenance.date,
-        status: 'verde'
+        lastMaintenance: maintenance.date
+        // ✅ NÃO muda status - frontend controla baseado na última manutenção
       })
     }
     
