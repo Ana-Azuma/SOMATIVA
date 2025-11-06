@@ -153,15 +153,10 @@ export default {
     })
     
     const updateMachine = () => {
-      console.log('🟡 updateMachine chamado, machineId:', form.value.machineId)
-      
-      // ✅ CORRIGIDO: Procura por _id ou id
       const machine = store.machines.find(m => 
         (m._id && m._id === form.value.machineId) || 
         (m.id && m.id === form.value.machineId)
       )
-      
-      console.log('🟡 Máquina encontrada:', machine)
       
       if (machine) {
         form.value.machineName = machine.name
@@ -170,19 +165,19 @@ export default {
     }
     
     const handleSubmit = () => {
-      console.log('🟢 handleSubmit - form.value:', form.value)
-      
       if (!form.value.machineId) {
-        console.log('❌ machineId está vazio!')
         alert('Por favor, selecione uma máquina')
         return
       }
       
-      // ✅ CORREÇÃO PRINCIPAL: Mapeia os campos corretamente para o backend
+      // ✅ CORREÇÃO CRÍTICA: Converte data para ISO com hora do meio-dia
+      // Isso evita problemas de timezone quando a data cruza meia-noite
+      const dateISO = `${form.value.date}T12:00:00.000Z`
+      
       const maintenanceData = {
-        machine: form.value.machineId,        // ✅ Backend espera 'machine' (ID)
-        machineName: form.value.machineName,  // Nome da máquina
-        date: form.value.date,
+        machine: form.value.machineId,
+        machineName: form.value.machineName,
+        date: dateISO,  // ✅ Envia como ISO com hora fixa
         technician: form.value.technician,
         type: form.value.type,
         status: form.value.status,
@@ -190,27 +185,30 @@ export default {
         sector: form.value.sector
       }
       
-      console.log('🟢 Emitindo save com:', maintenanceData)
+      console.log('💾 Enviando manutenção:', maintenanceData)
       emit('save', maintenanceData)
     }
     
-    // Preenche o formulário quando está editando
     watch(() => props.maintenance, (maintenance) => {
-      console.log('🔵 Props.maintenance mudou:', maintenance)
-      
       if (maintenance) {
+        // ✅ Converte data ISO para formato YYYY-MM-DD
+        let dateValue = maintenance.date
+        if (dateValue) {
+          dateValue = dateValue.split('T')[0]
+        } else {
+          dateValue = new Date().toISOString().split('T')[0]
+        }
+        
         form.value = {
           machineId: maintenance.machineId || maintenance.machine || '',
           machineName: maintenance.machineName || maintenance.machine || '',
-          date: maintenance.date || new Date().toISOString().split('T')[0],
+          date: dateValue,
           technician: maintenance.technician || '',
           type: maintenance.type || '',
           status: maintenance.status || '',
           description: maintenance.description || '',
           sector: maintenance.sector || ''
         }
-        
-        console.log('🔵 Form atualizado:', form.value)
       }
     }, { immediate: true })
     

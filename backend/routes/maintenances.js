@@ -18,15 +18,14 @@ router.get('/', async (req, res) => {
       .populate('machine', 'name sector status')
       .sort({ date: -1 })
     
-    // ✅ CORREÇÃO: Formata os dados para o frontend
     const formattedMaintenances = maintenances.map(m => ({
       _id: m._id,
       id: m._id.toString(),
-      machineId: m.machine._id.toString(),  // ✅ ID da máquina
-      machine: m.machine.name,              // ✅ Nome da máquina
-      machineName: m.machine.name,          // ✅ Nome da máquina (alias)
+      machineId: m.machine._id.toString(),
+      machine: m.machine.name,
+      machineName: m.machine.name,
       sector: m.sector || m.machine.sector,
-      date: m.date,
+      date: m.date,  // ✅ Retorna a data como está no banco
       technician: m.technician,
       type: m.type,
       status: m.status,
@@ -63,7 +62,6 @@ router.get('/:id', async (req, res) => {
       })
     }
     
-    // ✅ Formata os dados
     const formatted = {
       _id: maintenance._id,
       id: maintenance._id.toString(),
@@ -99,7 +97,10 @@ router.post('/', async (req, res) => {
   try {
     console.log('📥 POST /api/maintenances - Body recebido:', req.body)
     
-    const { machine: machineId } = req.body
+    const { machine: machineId, date } = req.body
+    
+    // ✅ CORREÇÃO: Garante que a data seja salva exatamente como recebida
+    console.log('📅 Data recebida do frontend:', date)
     
     // Buscar informações da máquina
     const machine = await Machine.findById(machineId)
@@ -110,20 +111,23 @@ router.post('/', async (req, res) => {
       })
     }
     
-    console.log('✅ Máquina encontrada:', machine)
+    console.log('✅ Máquina encontrada:', machine.name)
     
-    // Adicionar informações da máquina
+    // ✅ Cria a manutenção com a data exata recebida
     const maintenanceData = {
       ...req.body,
+      date: date,  // ✅ Mantém a data exata do frontend
       machineName: machine.name,
       sector: machine.sector
     }
     
     console.log('📝 Criando manutenção com dados:', maintenanceData)
+    console.log('📝 Data que será salva:', maintenanceData.date)
     
     const maintenance = await Maintenance.create(maintenanceData)
     
-    console.log('✅ Manutenção criada:', maintenance)
+    console.log('✅ Manutenção criada no banco!')
+    console.log('📅 Data salva no banco:', maintenance.date)
     
     // Atualizar última manutenção da máquina se for concluída
     if (maintenance.status === 'Concluída') {
@@ -133,11 +137,10 @@ router.post('/', async (req, res) => {
       })
     }
     
-    // Busca a manutenção criada com populate para retornar formatado
+    // Busca a manutenção criada com populate
     const createdMaintenance = await Maintenance.findById(maintenance._id)
       .populate('machine', 'name sector status')
     
-    // ✅ Formata a resposta
     const formatted = {
       _id: createdMaintenance._id,
       id: createdMaintenance._id.toString(),
@@ -145,7 +148,7 @@ router.post('/', async (req, res) => {
       machine: createdMaintenance.machine.name,
       machineName: createdMaintenance.machine.name,
       sector: createdMaintenance.sector || createdMaintenance.machine.sector,
-      date: createdMaintenance.date,
+      date: createdMaintenance.date,  // ✅ Retorna a data como foi salva
       technician: createdMaintenance.technician,
       type: createdMaintenance.type,
       status: createdMaintenance.status,
@@ -153,6 +156,9 @@ router.post('/', async (req, res) => {
       createdAt: createdMaintenance.createdAt,
       updatedAt: createdMaintenance.updatedAt
     }
+    
+    console.log('✅ Manutenção formatada para retorno:', formatted)
+    console.log('📅 Data no retorno:', formatted.date)
     
     res.status(201).json({
       success: true,
@@ -195,7 +201,6 @@ router.put('/:id', async (req, res) => {
       })
     }
     
-    // ✅ Formata a resposta
     const formatted = {
       _id: maintenance._id,
       id: maintenance._id.toString(),
@@ -287,7 +292,6 @@ router.get('/machine/:machineId', async (req, res) => {
     .populate('machine', 'name sector status')
     .sort({ date: -1 })
     
-    // ✅ Formata os dados
     const formatted = maintenances.map(m => ({
       _id: m._id,
       id: m._id.toString(),

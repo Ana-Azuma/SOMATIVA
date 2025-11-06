@@ -1,8 +1,8 @@
 <template>
   <div class="space-y-6">
     <!-- Header do Calendário -->
-    <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200">
-      <div class="flex justify-between items-center mb-4">
+    <div class="p-6 bg-white border border-gray-200 rounded-lg shadow-md">
+      <div class="flex items-center justify-between mb-4">
         <div>
           <h2 class="text-2xl font-bold text-gray-800">
             {{ currentMonthYear }}
@@ -13,19 +13,19 @@
         <div class="flex items-center gap-2">
           <button
             @click="previousMonth"
-            class="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            class="p-2 text-gray-600 transition-colors rounded-lg hover:bg-gray-100"
           >
             ←
           </button>
           <button
             @click="nextMonth"
-            class="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+            class="p-2 text-gray-600 transition-colors rounded-lg hover:bg-gray-100"
           >
             →
           </button>
           <button
             @click="goToToday"
-            class="ml-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            class="px-4 py-2 ml-4 text-white transition-colors bg-blue-600 rounded-lg hover:bg-blue-700"
           >
             Hoje
           </button>
@@ -54,13 +54,13 @@
     </div>
 
     <!-- Calendário -->
-    <div class="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
+    <div class="overflow-hidden bg-white border border-gray-200 rounded-lg shadow-md">
       <!-- Cabeçalho dos dias da semana -->
-      <div class="grid grid-cols-7 bg-gray-50 border-b border-gray-200">
+      <div class="grid grid-cols-7 border-b border-gray-200 bg-gray-50">
         <div 
           v-for="day in dayNames" 
           :key="day"
-          class="p-4 text-center text-sm font-medium text-gray-600 uppercase"
+          class="p-4 text-sm font-medium text-center text-gray-600 uppercase"
         >
           {{ day }}
         </div>
@@ -78,7 +78,7 @@
           }"
         >
           <!-- Número do dia -->
-          <div class="flex justify-between items-start mb-2">
+          <div class="flex items-start justify-between mb-2">
             <span 
               class="text-sm font-medium"
               :class="{
@@ -97,14 +97,14 @@
               v-for="maintenance in day.maintenances" 
               :key="maintenance.id || maintenance._id"
               @click="viewMaintenance(maintenance)"
-              class="text-xs p-1 rounded cursor-pointer hover:opacity-75 transition-opacity"
+              class="p-1 text-xs transition-opacity rounded cursor-pointer hover:opacity-75"
               :class="getMaintenanceStyle(maintenance.status)"
               :title="`${maintenance.machine} - ${maintenance.description}`"
             >
-              <div class="truncate font-medium">
+              <div class="font-medium truncate">
                 {{ maintenance.machine }}
               </div>
-              <div class="truncate text-xs opacity-90">
+              <div class="text-xs truncate opacity-90">
                 {{ maintenance.technician }}
               </div>
             </div>
@@ -114,7 +114,7 @@
     </div>
 
     <!-- Lista de manutenções do dia selecionado -->
-    <div v-if="selectedDayMaintenances.length > 0" class="bg-white rounded-lg shadow-md border border-gray-200">
+    <div v-if="selectedDayMaintenances.length > 0" class="bg-white border border-gray-200 rounded-lg shadow-md">
       <div class="px-6 py-4 border-b border-gray-200">
         <h3 class="text-lg font-semibold text-gray-800">
           Manutenções de {{ formatSelectedDate }}
@@ -127,7 +127,7 @@
             v-for="maintenance in selectedDayMaintenances" 
             :key="maintenance.id || maintenance._id"
             @click="viewMaintenance(maintenance)"
-            class="flex items-center justify-between p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors"
+            class="flex items-center justify-between p-4 transition-colors rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
           >
             <div class="flex items-center gap-4">
               <div 
@@ -145,7 +145,7 @@
             </div>
             
             <span 
-              class="px-3 py-1 rounded-full text-xs font-medium"
+              class="px-3 py-1 text-xs font-medium rounded-full"
               :class="getStatusBadge(maintenance.status)"
             >
               {{ maintenance.status }}
@@ -165,7 +165,7 @@
 </template>
 
 <script>
-import { ref, computed, onMounted } from 'vue' // ✅ ADICIONEI onMounted AQUI
+import { ref, computed, onMounted } from 'vue'
 import { useMaintenanceStore } from '../store'
 import ViewMaintenanceModal from '../components/ViewMaintenanceModal.vue'
 
@@ -184,7 +184,6 @@ export default {
     
     const dayNames = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
     
-    // ✅ ADICIONEI ESTE BLOCO AQUI - BUSCA OS DADOS DO BACKEND
     onMounted(async () => {
       await Promise.all([
         store.fetchMachines(),
@@ -214,12 +213,9 @@ export default {
       const year = currentDate.value.getFullYear()
       const month = currentDate.value.getMonth()
       
-      // Primeiro dia do mês
       const firstDay = new Date(year, month, 1)
-      // Último dia do mês
       const lastDay = new Date(year, month + 1, 0)
       
-      // Dias para mostrar (incluindo dias do mês anterior e próximo)
       const startDate = new Date(firstDay)
       startDate.setDate(startDate.getDate() - firstDay.getDay())
       
@@ -255,9 +251,32 @@ export default {
       return date.toDateString() === today.toDateString()
     }
     
+    // ✅ CORREÇÃO CRÍTICA: Compara apenas YYYY-MM-DD, ignorando hora/timezone
     const getMaintenancesForDate = (date) => {
-      const dateStr = date.toISOString().split('T')[0]
-      return store.allMaintenances.filter(m => m.date === dateStr)
+      // Formata a data do calendário como YYYY-MM-DD
+      const year = date.getFullYear()
+      const month = String(date.getMonth() + 1).padStart(2, '0')
+      const day = String(date.getDate()).padStart(2, '0')
+      const dateStr = `${year}-${month}-${day}`
+      
+      console.log('🔍 Buscando manutenções para:', dateStr)
+      console.log('📋 Total de manutenções:', store.allMaintenances.length)
+      
+      const filtered = store.allMaintenances.filter(m => {
+        // Extrai apenas YYYY-MM-DD da data da manutenção (ignora hora)
+        const maintenanceDate = m.date.split('T')[0]
+        const match = maintenanceDate === dateStr
+        
+        if (match) {
+          console.log('✅ MATCH:', m.machine, maintenanceDate)
+        }
+        
+        return match
+      })
+      
+      console.log(`📊 Encontradas ${filtered.length} manutenções para ${dateStr}`)
+      
+      return filtered
     }
     
     const getMaintenanceStyle = (status) => {
@@ -318,6 +337,7 @@ export default {
       formatSelectedDate,
       calendarDays,
       selectedDayMaintenances,
+      getMaintenancesForDate,
       getMaintenanceStyle,
       getStatusColor,
       getStatusBadge,

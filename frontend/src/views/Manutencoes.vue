@@ -1,30 +1,26 @@
 <template>
   <div class="space-y-6">
     <!-- Header com botão de nova manutenção -->
-    <div class="flex justify-between items-center">
-      <div>
-        <h2 class="text-2xl font-bold text-gray-800">Lista de Manutenções</h2>
-        <p class="text-gray-600">Gerencie todas as manutenções do sistema</p>
-      </div>
+    <div class="flex items-center justify-between">
       
       <button
         @click="showModal = true"
-        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+        class="px-4 py-2 font-medium text-white transition-colors bg-blue-600 rounded-lg hover:bg-blue-700"
       >
         + Nova Manutenção
       </button>
     </div>
 
     <!-- Filtros -->
-    <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <div class="p-6 bg-white border border-gray-200 rounded-lg shadow-md">
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">
+          <label class="block mb-2 text-sm font-medium text-gray-700">
             Máquina
           </label>
           <select 
             v-model="filters.machine"
-            class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="">Todas as máquinas</option>
             <option v-for="machine in store.machines" :key="machine.id || machine._id" :value="machine.name">
@@ -34,12 +30,12 @@
         </div>
         
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">
+          <label class="block mb-2 text-sm font-medium text-gray-700">
             Status
           </label>
           <select 
             v-model="filters.status"
-            class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="">Todos os status</option>
             <option value="Concluída">Concluída</option>
@@ -50,12 +46,12 @@
         </div>
         
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">
+          <label class="block mb-2 text-sm font-medium text-gray-700">
             Setor
           </label>
           <select 
             v-model="filters.sector"
-            class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="">Todos os setores</option>
             <option value="Produção">Produção</option>
@@ -66,7 +62,7 @@
         <div class="flex items-end">
           <button
             @click="clearFilters"
-            class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+            class="px-4 py-2 font-medium text-white transition-colors bg-gray-500 rounded-lg hover:bg-gray-600"
           >
             Limpar Filtros
           </button>
@@ -75,30 +71,30 @@
     </div>
 
     <!-- Tabela de Manutenções -->
-    <div class="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
+    <div class="overflow-hidden bg-white border border-gray-200 rounded-lg shadow-md">
       <div class="overflow-x-auto">
         <table class="w-full">
-          <thead class="bg-gray-50 border-b border-gray-200">
+          <thead class="border-b border-gray-200 bg-gray-50">
             <tr>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">
                 ID
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">
                 Máquina
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">
                 Data
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">
                 Status
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">
                 Técnico
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">
                 Setor
               </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th class="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">
                 Ações
               </th>
             </tr>
@@ -109,39 +105,39 @@
               :key="maintenance.id || maintenance._id"
               class="hover:bg-gray-50"
             >
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                #{{ String(maintenance.id || maintenance._id).padStart(3, '0') }}
+              <td class="px-6 py-4 text-sm font-medium text-gray-900 whitespace-nowrap">
+                #{{ String(maintenance.id || maintenance._id).slice(-6).toUpperCase() }}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+              <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">
                 {{ maintenance.machine }}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+              <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">
                 {{ formatDate(maintenance.date) }}
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <span 
-                  class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
+                  class="inline-flex px-2 text-xs font-semibold leading-5 rounded-full"
                   :class="getStatusBadge(maintenance.status)"
                 >
                   {{ maintenance.status }}
                 </span>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+              <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">
                 {{ maintenance.technician }}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+              <td class="px-6 py-4 text-sm text-gray-900 whitespace-nowrap">
                 {{ maintenance.sector }}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+              <td class="px-6 py-4 text-sm font-medium whitespace-nowrap">
                 <button
                   @click="viewMaintenance(maintenance)"
-                  class="text-blue-600 hover:text-blue-900 mr-3"
+                  class="mr-3 text-blue-600 hover:text-blue-900"
                 >
                   Ver
                 </button>
                 <button
                   @click="editMaintenance(maintenance)"
-                  class="text-green-600 hover:text-green-900 mr-3"
+                  class="mr-3 text-green-600 hover:text-green-900"
                 >
                   Editar
                 </button>
@@ -176,7 +172,7 @@
 </template>
 
 <script>
-import { ref, computed, onMounted } from 'vue' // ✅ ADICIONEI onMounted AQUI
+import { ref, computed, onMounted } from 'vue'
 import { useMaintenanceStore } from '../store'
 import MaintenanceModal from '../components/MaintenanceModal.vue'
 import ViewMaintenanceModal from '../components/ViewMaintenanceModal.vue'
@@ -200,7 +196,6 @@ export default {
       sector: ''
     })
     
-    // ✅ ADICIONEI ESTE BLOCO AQUI - BUSCA OS DADOS DO BACKEND
     onMounted(async () => {
       await Promise.all([
         store.fetchMachines(),
@@ -236,8 +231,16 @@ export default {
       return badges[status] || 'bg-gray-100 text-gray-800'
     }
     
-    const formatDate = (date) => {
-      return new Date(date).toLocaleDateString('pt-BR')
+    // ✅ CORRIGIDO: Formatação de data sem problema de timezone
+    const formatDate = (dateString) => {
+      if (!dateString) return 'N/A'
+      
+      // Extrai apenas YYYY-MM-DD
+      const datePart = dateString.split('T')[0]
+      const [year, month, day] = datePart.split('-')
+      
+      // Formata manualmente (sem conversão de timezone)
+      return `${day}/${month}/${year}`
     }
     
     const clearFilters = () => {
